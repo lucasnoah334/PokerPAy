@@ -1,54 +1,65 @@
-import sqlite3
-from datetime import datetime
-def create_database():
-    connection = sqlite3.connect('pokerpay.db')
-    cursor = connection.cursor()
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS games (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            game_id INTEGER,
-            player_name TEXT,
-            buy_in REAL,
-            cash_out REAL,
-            game_date TEXT
-        )
-    ''')
-    connection.commit()
-    connection.close()
-create_database()
-
+import os
+from dotenv import load_dotenv
+from supabase import create_client
+load_dotenv(override=True)
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 def save_game(game_id, player_name, buy_in, cash_out, game_date):
-    connection = sqlite3.connect('pokerpay.db')
-    cursor = connection.cursor()
-    cursor.execute('''
-        INSERT INTO games (game_id, player_name, buy_in, cash_out, game_date)
-        VALUES (?, ?, ?, ?, ?)
-    ''', (game_id, player_name, buy_in, cash_out, game_date))
-    connection.commit()
-    connection.close()
-
+    supabase.table("games").insert({
+        "game_id": game_id,
+        "player_name": player_name,
+        "buy_in": buy_in,
+        "cash_out": cash_out,
+        "game_date": game_date
+    }).execute()
 def view_game_history():
-    connection = sqlite3.connect('pokerpay.db')
-    cursor = connection.cursor()
-    cursor.execute('SELECT game_id, player_name, buy_in, cash_out, game_date FROM games ORDER BY game_id')
-    games = cursor.fetchall()
-    connection.close()
-    return games
-
+    response = (
+        supabase
+        .table("games")
+        .select("game_id, player_name, buy_in, cash_out, game_date")
+        .order("game_id")
+        .execute()
+    )
+    return [ 
+        (
+            row["game_id"],
+            row["player_name"],
+            row["buy_in"],
+            row["cash_out"],
+            row["game_date"]
+        )
+        for row in response.data
+    ]
 def get_next_game_id():
-    connection = sqlite3.connect('pokerpay.db')
-    cursor = connection.cursor()
-    cursor.execute('SELECT MAX(game_id) FROM games')
-    result = cursor.fetchone()
-    connection.close()
-    if result[0] is None:
-        return 1
-    else:
-        return result[0] + 1
+    response = (
+        supabase
+        .table("games")
+        .select("game_id")
+        .order("game_id", desc=True)
+        .limit(1)
+        .execute()
+    )
+    if not response.data:
+        return 1 
+    return response.data[0]["game_id"] + 1
 def get_player_history(player_name):
-    connection = sqlite3.connect('pokerpay.db')
-    cursor = connection.cursor()
-    cursor.execute('SELECT game_id, player_name, buy_in, cash_out, game_date FROM games WHERE LOWER(player_name) = LOWER(?) ORDER BY game_id', (player_name,))
-    games = cursor.fetchall()
-    connection.close()
-    return games
+    response = (
+        supabase
+        .table("games")
+        .select("game_id, player_name, buy_in, cash_out, game_date")
+        .ilike("player_name", player_name)
+        .order("game_id")
+        .execute()
+    )
+    return [ 
+        (
+            row["game_id"],
+            row["player_name"],
+            row["buy_in"],
+            row["cash_out"],
+            row["game_date"]
+        )
+        for row in response.data
+    ]
+    
