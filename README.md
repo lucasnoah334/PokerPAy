@@ -3,6 +3,9 @@ PokerPay is a poker game tracking and settlement web app built with Python and s
 ## 🪩 Live Demo
 [Try PokerPay] (http://pokerpay-app.streamlit.app)
 
+## 📷 Screenshot
+![PokerPay Home Screen](pokerpay-home.png)
+
 ## 🚀 Features
 - Start and managge multiplayer poker games
 - Configure custom poker chip values
