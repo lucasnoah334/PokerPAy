@@ -40,8 +40,8 @@ Completed games are stored in Supabase using PostgreSQL, allowing game and playe
 - Player career statistics 
 - Individual player game history
 ## ▶️ Run Locally
-Install the required dependency:
-'''bash
+Install the required dependencies:
+```bash
 pip install -r requirements.txt
 ```
 Then start PokerPay:
